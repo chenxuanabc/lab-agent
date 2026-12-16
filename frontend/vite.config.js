@@ -1,0 +1,40 @@
+import { fileURLToPath, URL } from 'node:url'
+
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import vueDevTools from 'vite-plugin-vue-devtools'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [vue(), vueDevTools()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url))
+    }
+  },
+  server: {
+    host: '127.0.0.1',
+    port: 5174,
+    proxy: {
+      // API 接口代理
+      '/api': {
+        target: 'http://127.0.0.1:8001',
+        changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('proxyRes', (proxyRes) => {
+            // 对 SSE 流式响应关闭缓冲，保证过程事件实时推送到浏览器
+            if (proxyRes.headers['content-type']?.includes('text/event-stream')) {
+              proxyRes.headers['cache-control'] = 'no-cache'
+              proxyRes.headers['x-accel-buffering'] = 'no'
+            }
+          })
+        }
+      },
+      // 静态文件代理（头像图片）
+      '/uploads': {
+        target: 'http://127.0.0.1:8001',
+        changeOrigin: true
+      }
+    }
+  }
+})

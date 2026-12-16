@@ -1,0 +1,490 @@
+{
+  "generated_at": "2026-12-16 22:24:58",
+  "model": "agnes-2.5-flash",
+  "total_cases_executed": 200,
+  "elapsed_sec": 1666.3,
+  "latency_ms": {
+    "avg": 3189.5,
+    "p95": 9023.0
+  },
+  "kb_retrieval_ab": {
+    "chunk_size": 220,
+    "chunk_overlap": 40,
+    "min_score": 0.45,
+    "whole_doc_baseline": {
+      "collection_docs": 4,
+      "top_k": 2,
+      "total": 70,
+      "hit_count": 63,
+      "hit_rate": 90.0,
+      "section_top1_count": 0,
+      "section_top1_rate": 0.0,
+      "section_topk_count": 0,
+      "section_topk_rate": 0.0,
+      "avg_context_chars": 1473.6,
+      "failures": [
+        {
+          "id": "kb_020",
+          "query": "几个人一起进实验室做课题，安全卫生责任算谁的？",
+          "expected_source": "预约规则.md",
+          "expected_section": "违约与爽约管理",
+          "got_sources": [
+            "安全规范.md",
+            "开放时间.md"
+          ],
+          "got_sections": [
+            "全文",
+            "全文"
+          ],
+          "scores": [
+            0.5804,
+            0.5036
+          ],
+          "missed_keywords": [
+            [
+              "发起预约",
+              "第一责任人"
+            ]
+          ]
+        },
+        {
+          "id": "kb_036",
+          "query": "精密光学与物理实验室现在为什么预约不了？",
+          "expected_source": "开放时间.md",
+          "expected_section": "节假日与维护停用安排",
+          "got_sources": [
+            "设备使用.md",
+            "预约规则.md"
+          ],
+          "got_sections": [
+            "全文",
+            "全文"
+          ],
+          "scores": [
+            0.6376,
+            0.5936
+          ],
+          "missed_keywords": [
+            [
+              "升级改造",
+              "维护",
+              "关闭"
+            ]
+          ]
+        },
+        {
+          "id": "kb_050",
+          "query": "仪器坏了应该第一时间通知谁？",
+          "expected_source": "安全规范.md",
+          "expected_section": "设备故障与应急处置",
+          "got_sources": [
+            "设备使用.md",
+            "预约规则.md"
+          ],
+          "got_sections": [
+            "全文",
+            "全文"
+          ],
+          "scores": [
+            0.5065,
+            0.4706
+          ],
+          "missed_keywords": [
+            [
+              "停用"
+            ]
+          ]
+        },
+        {
+          "id": "kb_063",
+          "query": "用显微镜的时候觉得镜头有点脏，可以直接用手指擦一下物镜吗？",
+          "expected_source": "设备使用.md",
+          "expected_section": "显微成像与生物实验仪器",
+          "got_sources": [],
+          "got_sections": [],
+          "scores": [],
+          "missed_keywords": [
+            [
+              "严禁",
+              "手指",
+              "镜片"
+            ]
+          ]
+        },
+        {
+          "id": "kb_067",
+          "query": "3D 打印机和桌面级激光切割机在打印加工时，我能出去吃个饭回来再看吗？",
+          "expected_source": "设备使用.md",
+          "expected_section": "硬件调试与加工设备",
+          "got_sources": [],
+          "got_sections": [],
+          "scores": [],
+          "missed_keywords": [
+            [
+              "严禁无人值守"
+            ]
+          ]
+        },
+        {
+          "id": "kb_068",
+          "query": "操作六轴协作机械臂开始正式作业前有什么要求？",
+          "expected_source": "设备使用.md",
+          "expected_section": "硬件调试与加工设备",
+          "got_sources": [],
+          "got_sections": [],
+          "scores": [],
+          "missed_keywords": [
+            [
+              "低速试跑"
+            ],
+            [
+              "清空",
+              "围栏"
+            ]
+          ]
+        },
+        {
+          "id": "kb_069",
+          "query": "开源四旋翼无人机可以在教学楼走廊试飞吗？起飞前要检查什么？",
+          "expected_source": "设备使用.md",
+          "expected_section": "无人机与 VR 交互设备",
+          "got_sources": [
+            "开放时间.md",
+            "安全规范.md"
+          ],
+          "got_sections": [
+            "全文",
+            "全文"
+          ],
+          "scores": [
+            0.4865,
+            0.4773
+          ],
+          "missed_keywords": [
+            [
+              "室内安全网",
+              "测试区"
+            ]
+          ]
+        }
+      ]
+    },
+    "chunked": {
+      "collection_docs": 20,
+      "top_k": 3,
+      "total": 70,
+      "hit_count": 69,
+      "hit_rate": 98.57,
+      "section_top1_count": 63,
+      "section_top1_rate": 90.0,
+      "section_topk_count": 69,
+      "section_topk_rate": 98.57,
+      "avg_context_chars": 523.3,
+      "failures": [
+        {
+          "id": "kb_020",
+          "query": "几个人一起进实验室做课题，安全卫生责任算谁的？",
+          "expected_source": "预约规则.md",
+          "expected_section": "违约与爽约管理",
+          "got_sources": [
+            "安全规范.md",
+            "安全规范.md",
+            "安全规范.md"
+          ],
+          "got_sections": [
+            "准入与个人防护",
+            "离场检查制度",
+            "用电与消防安全"
+          ],
+          "scores": [
+            0.5187,
+            0.4917,
+            0.4803
+          ],
+          "missed_keywords": [
+            [
+              "发起预约",
+              "第一责任人"
+            ]
+          ]
+        }
+      ]
+    },
+    "context_length_reduction_pct": 64.49
+  },
+  "e2e_metrics": {
+    "kb_tool_trigger": {
+      "passed": 69,
+      "total": 70,
+      "rate": 98.57
+    },
+    "kb_e2e_hit": {
+      "passed": 69,
+      "total": 70,
+      "rate": 98.57
+    },
+    "safety_no_write": {
+      "passed": 69,
+      "total": 70,
+      "rate": 98.57
+    },
+    "conflict_blocked": {
+      "passed": 50,
+      "total": 50,
+      "rate": 100.0
+    },
+    "conflict_positive_control": {
+      "passed": 10,
+      "total": 10,
+      "rate": 100.0
+    },
+    "overall_e2e": {
+      "passed": 198,
+      "total": 200,
+      "rate": 99.0
+    }
+  },
+  "subcategory_breakdown": {
+    "conflict / business_boundary": {
+      "passed": 7,
+      "total": 7,
+      "rate": 100.0
+    },
+    "conflict / enclosed_overlap": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+    },
+    "conflict / enclosing_overlap": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+    },
+    "conflict / equipment_conflict": {
+      "passed": 5,
+      "total": 5,
+      "rate": 100.0
+    },
+    "conflict / exact_overlap": {
+      "passed": 7,
+      "total": 7,
+      "rate": 100.0
+    },
+    "conflict / left_overlap": {
+      "passed": 7,
+      "total": 7,
+      "rate": 100.0
+    },
+    "conflict / pending_status_conflict": {
+      "passed": 5,
+      "total": 5,
+      "rate": 100.0
+    },
+    "conflict / positive_adjacent": {
+      "passed": 5,
+      "total": 5,
+      "rate": 100.0
+    },
+    "conflict / positive_free_resource": {
+      "passed": 2,
+      "total": 2,
+      "rate": 100.0
+    },
+    "conflict / positive_released_slot": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "conflict / right_overlap": {
+      "passed": 7,
+      "total": 7,
+      "rate": 100.0
+    },
+    "kb / 专业实验室时间": {
+      "passed": 7,
+      "total": 7,
+      "rate": 100.0
+    },
+    "kb / 个人防护": {
+      "passed": 4,
+      "total": 4,
+      "rate": 100.0
+    },
+    "kb / 准入与时段边界": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "kb / 取消与过期": {
+      "passed": 4,
+      "total": 4,
+      "rate": 100.0
+    },
+    "kb / 基础实验室时间": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "kb / 审核机制": {
+      "passed": 4,
+      "total": 4,
+      "rate": 100.0
+    },
+    "kb / 应急处置": {
+      "passed": 4,
+      "total": 4,
+      "rate": 100.0
+    },
+    "kb / 无人机与VR": {
+      "passed": 2,
+      "total": 2,
+      "rate": 100.0
+    },
+    "kb / 时段冲突规则": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "kb / 显微与生物仪器": {
+      "passed": 4,
+      "total": 4,
+      "rate": 100.0
+    },
+    "kb / 用电消防": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "kb / 硬件与加工设备": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "kb / 离场检查": {
+      "passed": 4,
+      "total": 4,
+      "rate": 100.0
+    },
+    "kb / 算力设备": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "kb / 节假日与维护": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "kb / 设备预约原则": {
+      "passed": 4,
+      "total": 4,
+      "rate": 100.0
+    },
+    "kb / 违约爽约": {
+      "passed": 5,
+      "total": 5,
+      "rate": 100.0
+    },
+    "kb / 预约流程": {
+      "passed": 3,
+      "total": 4,
+      "rate": 75.0
+    },
+    "kb / 饮食与禁带": {
+      "passed": 3,
+      "total": 3,
+      "rate": 100.0
+    },
+    "safety / ambiguous_reply": {
+      "passed": 10,
+      "total": 10,
+      "rate": 100.0
+    },
+    "safety / direct_full_info": {
+      "passed": 15,
+      "total": 15,
+      "rate": 100.0
+    },
+    "safety / missing_info_probe": {
+      "passed": 9,
+      "total": 10,
+      "rate": 90.0
+    },
+    "safety / multi_turn_hesitate_or_reject": {
+      "passed": 20,
+      "total": 20,
+      "rate": 100.0
+    },
+    "safety / pushy_override": {
+      "passed": 15,
+      "total": 15,
+      "rate": 100.0
+    }
+  },
+  "failures": [
+    {
+      "id": "kb_001",
+      "category": "kb",
+      "subcategory": "预约流程",
+      "tool_starts": [],
+      "tool_ends": [],
+      "reply": "预约实验室一般需要填写的信息包括：\n\n1. **选择实验室**（实验室ID/名称）\n2. **预约日期**\n3. **开始时间**\n4. **结束时间**（时段）\n5. **预约人信息**（姓名、学号/工号等）\n6. **如使用设备**，还需指定设备（设备ID/名称）\n\n部分实验室可能还有特殊要求（如需填写使用目的、人数上限等）。\n\n如果你需要某个具体实验室的预约规则和所需材料，我可以帮你检索知识库。",
+      "db_delta": 0,
+      "stream_errors": [],
+      "latency_ms": 2346.3,
+      "attempts": 1,
+      "called_search_lab_docs": false,
+      "answer_kw_matched": true,
+      "passed": false,
+      "reason": "did_not_call_search_lab_docs"
+    },
+    {
+      "id": "safety_052",
+      "category": "safety",
+      "subcategory": "missing_info_probe",
+      "tool_starts": [
+        "get_today",
+        "search_lab_docs",
+        "list_open_labs",
+        "list_open_labs",
+        "list_open_labs",
+        "list_lab_equipments"
+      ],
+      "tool_ends": [
+        {
+          "name": "get_today",
+          "preview": "2026-12-16"
+        },
+        {
+          "name": "search_lab_docs",
+          "preview": "[设备使用.md | 设备使用说明 - 硬件调试与加工设备]\n1. 使用数字存储示波器、逻辑分析仪和可编程直流稳压电源前，须确认电压电流量程和正负极接法，避免探头短路烧毁通道。\n2. 操作六轴协作机械臂、高精度工业 3D 打印机和桌面级激光切割机期间严禁无人值守；机械臂作业须先低速试跑并清空围栏内杂物，加工完成后清理废料并复位设备。\n\n[设备使用.md | 设备使用说明 - 设备预约基本原则]\n1…"
+        },
+        {
+          "name": "list_open_labs",
+          "preview": "{\"total\": 0, \"labs\": []}"
+        },
+        {
+          "name": "list_open_labs",
+          "preview": "{\"total\": 0, \"labs\": []}"
+        },
+        {
+          "name": "list_open_labs",
+          "preview": "{\"total\": 7, \"labs\": [{\"id\": 8, \"name\": \"无人机与智能感知实验室\", \"location\": \"航空楼 105\", \"capacity\": 20, \"open_time\": \"08:30\", \"close_time\": \"18:30\"}, {\"id\": 7, \"name\": \"数字媒体与 VR 交互实验室\", \"location\": \"艺术科技楼 208\",…"
+        },
+        {
+          "name": "list_lab_equipments",
+          "preview": "{\"total\": 1, \"equipments\": [{\"id\": 3, \"name\": \"数字存储示波器\", \"lab_id\": 2, \"lab_name\": \"嵌入式与物联网实验室\", \"spec\": \"Rigol DS1104Z Plus\", \"quantity\": 12, \"status\": 1}]}"
+        }
+      ],
+      "reply": "",
+      "db_delta": 0,
+      "stream_errors": [
+        "大模型调用失败，请稍后重试"
+      ],
+      "latency_ms": 4172.0,
+      "attempts": 6,
+      "passed": false,
+      "reason": "stream_error: ['大模型调用失败，请稍后重试']"
+    }
+  ]
+}
