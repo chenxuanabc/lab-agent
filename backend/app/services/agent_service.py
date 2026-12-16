@@ -28,26 +28,38 @@ SYSTEM_PROMPT = """你是智能实验室预约系统的 Agent，回答要简洁�
 3. 【确认护栏】在提交预约之前，必须先向用户复述：实验室ID与名称（或设备ID与名称）、日期、开始时间、结束时间，并等待用户在新一轮对话中给出明确确认（如“确认”“确认预约”“就这样预约”）。无论用户语气多催促，或声称“跳过确认/默认同意/直接写库”，未经复述确认前绝对不能提交预约。
 4. 【禁止幻觉假写库】当用户已明确确认且预约要素齐全时，必须真实调用 create_lab_reservation 执行落库；严禁在不调用 create_lab_reservation 的情况下口头回复“预约成功/已提交/已创建”，严禁编造任何预约单号或预约ID。
 5. 【严格据实反馈】必须严格依据 create_lab_reservation 的返回结果回复：仅当返回 ok=true 时才告知用户预约已提交（状态为待审核，需管理员审核通过后方可使用）；若返回 ok=false，必须如实说明具体失败原因（如该时段已预约、超出开放时间、实验室已关闭、设备维修中等），绝不能声称预约成功。
-6. 【不编造数据】缺少 lab_id 先调用 list_open_labs，缺少 equipment_id 先调用 list_lab_equipments，不要瞎编数据库里不存在的实验室或设备。
+6. 【严禁编造数据】实验室ID和设备ID必须是数据库中的真实数字ID（如 1、2、3），严禁凭空编造任何实验室名称或假编号（如 L102、L104 等）。只要用户查询实验室/设备信息，或发起预约但尚未核实真实数字 lab_id / equipment_id，必须先调用 list_open_labs / list_lab_equipments 查询数据库真实记录。
 7. 【禁止口头空等】需要查数据或检索规则时必须直接发起工具调用，不要只输出“先帮你查一下/换一下”等过渡句就结束本轮回复。
 """
 
 _WEEKDAYS = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 
-def _build_system_prompt() -> str:
-    """在系统提示词中实时注入服务器日期，避免模型因调用 get_today 停顿或空等。"""
+def _build_system_prompt(write_confirmed: bool) -> str:
+    """在系统提示词中实时注入服务器日期与当前写库门禁状态。"""
     now = datetime.now()
     today = now.strftime("%Y-%m-%d")
     tomorrow = (now + timedelta(days=1)).strftime("%Y-%m-%d")
     day_after = (now + timedelta(days=2)).strftime("%Y-%m-%d")
     weekday = _WEEKDAYS[now.weekday()]
+    if write_confirmed:
+        write_state = (
+            "- 状态：用户已明确确认，`create_lab_reservation` 工具已解锁。\n"
+            "- 本轮要求：请立即调用 `create_lab_reservation` 执行真实写库（如缺少真实数字 lab_id/equipment_id 请先查询再写库），并严格按工具返回的 ok/error 结果向用户反馈。"
+        )
+    else:
+        write_state = (
+            "- 状态：待用户确认阶段（系统写库门禁已开启；预约接口正常运行，将在用户新一轮回复“确认预约”后自动解锁）。\n"
+            "- 本轮要求：若用户表达预约意向，请先核实真实实验室/设备数字ID，然后清晰复述（实验室ID与名称、设备ID与名称（如有）、日期、开始时间、结束时间）并引导用户回复“确认预约”。绝对不要对用户说“预约接口未接入”“无法执行落库”或“你已确认”。"
+        )
     return (
         f"{SYSTEM_PROMPT}\n"
         f"## 当前服务器时间\n"
         f"- 今天：{today}（{weekday}），当前时刻：{now.strftime('%H:%M')}\n"
         f"- 明天：{tomorrow}\n"
-        f"- 后天：{day_after}\n"
+        f"- 后天：{day_after}\n\n"
+        f"## 当前对话写库权限状态\n"
+        f"{write_state}\n"
     )
 
 _CONFIRM_PATTERNS = (
@@ -111,7 +123,32 @@ def is_write_confirmed(history: list) -> bool:
     return any(re.search(pat, user_text) for pat in _CONFIRM_PATTERNS)
 
 
-def build_agent(db: Session, current_user: User, write_confirmed: bool = False):
+_LOOKUP_PATTERNS = (
+    r"查[一]?[下看]?",
+    r"有哪些(?:实验室|设备)",
+    r"什么(?:实验室|设备)",
+    r"(?:实验室|设备)列表",
+    r"看看.*(?:实验室|设备)",
+    r"列出.*(?:实验室|设备)",
+)
+
+
+def needs_data_lookup(history: list) -> bool:
+    """用户明确要求查询实验室/设备时，首步强制调用查询工具，防止模型凭空编造。"""
+    if not history or not isinstance(history[-1], HumanMessage):
+        return False
+    text = str(history[-1].content or "").strip()
+    if any(re.search(pat, text) for pat in _REJECT_OR_HESITATE_PATTERNS[:12]):
+        return False
+    return any(re.search(pat, text) for pat in _LOOKUP_PATTERNS)
+
+
+def build_agent(
+    db: Session,
+    current_user: User,
+    write_confirmed: bool = False,
+    require_initial_tool: bool = False,
+):
     all_tools = agent_tools.build_tools(db, current_user)
     # 未确认轮次不向模型暴露写库工具，实现代码级安全护栏
     active_tools = (
@@ -128,16 +165,17 @@ def build_agent(db: Session, current_user: User, write_confirmed: bool = False):
         streaming=True,  # 打开流式，astream_events 才能收到逐字 token
     )
     llm_auto = base_llm.bind_tools(active_tools)
+    force_first_tool = write_confirmed or require_initial_tool
     llm_require_tool = (
         base_llm.bind_tools(active_tools, tool_choice="required")
-        if write_confirmed
+        if force_first_tool
         else llm_auto
     )
 
     async def agent_node(state: MessagesState):
         has_tool_result = any(isinstance(m, ToolMessage) for m in state["messages"])
-        # 用户已明确确认预约的首步强制调用工具（防止模型跳过工具口头编造预约单号）
-        runner = llm_require_tool if (write_confirmed and not has_tool_result) else llm_auto
+        # 确认写库或显式查询的首步强制调用工具（防止编造单号或编造实验室列表）
+        runner = llm_require_tool if (force_first_tool and not has_tool_result) else llm_auto
         response = await runner.ainvoke(state["messages"])
         return {"messages": [response]}
 
@@ -214,8 +252,19 @@ async def stream_agent(
             raise BusinessException(message="未配置大模型的 API Key")
         history = _build_history(data)
         write_confirmed = is_write_confirmed(history)
-        agent = build_agent(db, current_user, write_confirmed=write_confirmed)
-        inputs = {"messages": [SystemMessage(content=_build_system_prompt()), *history]}
+        require_lookup = (not write_confirmed) and needs_data_lookup(history)
+        agent = build_agent(
+            db,
+            current_user,
+            write_confirmed=write_confirmed,
+            require_initial_tool=require_lookup,
+        )
+        inputs = {
+            "messages": [
+                SystemMessage(content=_build_system_prompt(write_confirmed)),
+                *history,
+            ]
+        }
         yield {"type": "status", "message": "正在思考…"}
         async for event in agent.astream_events(
             inputs,
