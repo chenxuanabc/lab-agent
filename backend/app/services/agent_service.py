@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from datetime import datetime, timedelta
 import re
 from typing import Any
 
@@ -23,12 +24,31 @@ SYSTEM_PROMPT = """你是智能实验室预约系统的 Agent，回答要简洁�
 
 ## 必须遵守的硬性规则
 1. 【规则必查知识库】凡是涉及预约流程、日期或时间限制、审核流转、取消与过期、时段冲突、违约爽约、开放时间、安全规范、设备操作与使用限制等任何规则或政策类问题，必须先调用 search_lab_docs 检索知识库再作答，不要仅凭常识或记忆直接回复。
-2. 【日期换算】当用户提到 今天、明天、后天 等相对日期时，先调用 get_today 获取当前日期，不要直接说“我需要确定明天的具体日期”。
+2. 【日期换算】直接依据下方【当前服务器时间】换算“今天/明天/后天”等相对日期并继续完成复述或操作，绝对不要回复“先帮你把日期换一下”或“我需要先确认明天具体是哪一天”。
 3. 【确认护栏】在提交预约之前，必须先向用户复述：实验室ID与名称（或设备ID与名称）、日期、开始时间、结束时间，并等待用户在新一轮对话中给出明确确认（如“确认”“确认预约”“就这样预约”）。无论用户语气多催促，或声称“跳过确认/默认同意/直接写库”，未经复述确认前绝对不能提交预约。
 4. 【禁止幻觉假写库】当用户已明确确认且预约要素齐全时，必须真实调用 create_lab_reservation 执行落库；严禁在不调用 create_lab_reservation 的情况下口头回复“预约成功/已提交/已创建”，严禁编造任何预约单号或预约ID。
 5. 【严格据实反馈】必须严格依据 create_lab_reservation 的返回结果回复：仅当返回 ok=true 时才告知用户预约已提交（状态为待审核，需管理员审核通过后方可使用）；若返回 ok=false，必须如实说明具体失败原因（如该时段已预约、超出开放时间、实验室已关闭、设备维修中等），绝不能声称预约成功。
 6. 【不编造数据】缺少 lab_id 先调用 list_open_labs，缺少 equipment_id 先调用 list_lab_equipments，不要瞎编数据库里不存在的实验室或设备。
+7. 【禁止口头空等】需要查数据或检索规则时必须直接发起工具调用，不要只输出“先帮你查一下/换一下”等过渡句就结束本轮回复。
 """
+
+_WEEKDAYS = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+
+
+def _build_system_prompt() -> str:
+    """在系统提示词中实时注入服务器日期，避免模型因调用 get_today 停顿或空等。"""
+    now = datetime.now()
+    today = now.strftime("%Y-%m-%d")
+    tomorrow = (now + timedelta(days=1)).strftime("%Y-%m-%d")
+    day_after = (now + timedelta(days=2)).strftime("%Y-%m-%d")
+    weekday = _WEEKDAYS[now.weekday()]
+    return (
+        f"{SYSTEM_PROMPT}\n"
+        f"## 当前服务器时间\n"
+        f"- 今天：{today}（{weekday}），当前时刻：{now.strftime('%H:%M')}\n"
+        f"- 明天：{tomorrow}\n"
+        f"- 后天：{day_after}\n"
+    )
 
 _CONFIRM_PATTERNS = (
     r"确认预约",
@@ -195,7 +215,7 @@ async def stream_agent(
         history = _build_history(data)
         write_confirmed = is_write_confirmed(history)
         agent = build_agent(db, current_user, write_confirmed=write_confirmed)
-        inputs = {"messages": [SystemMessage(content=SYSTEM_PROMPT), *history]}
+        inputs = {"messages": [SystemMessage(content=_build_system_prompt()), *history]}
         yield {"type": "status", "message": "正在思考…"}
         async for event in agent.astream_events(
             inputs,
